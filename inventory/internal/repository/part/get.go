@@ -15,7 +15,7 @@ import (
 
 func (r *repository) Get(ctx context.Context, id uuid.UUID) (*model.Part, error) {
 	querier := r.getter.DefaultTrOrDB(ctx, r.pool)
-	const query = `SELECT uuid,name,description,part_type,price,stock_quantity,created_at,updated_at from parts where uuid = $1`
+	const query = `SELECT uuid,name,description,part_type,price,stock_quantity,reserved,properties,created_at from parts where uuid = $1`
 	var part record.Part
 	var partType string
 	var createdAt time.Time
@@ -26,6 +26,8 @@ func (r *repository) Get(ctx context.Context, id uuid.UUID) (*model.Part, error)
 		&partType,
 		&part.Price,
 		&part.StockQuantity,
+		&part.Reserved,
+		&part.Properties,
 		&createdAt,
 	)
 	if err != nil {

@@ -344,6 +344,11 @@
           "type": "string",
           "format": "date-time",
           "title": "Дата создания"
+        },
+        "reserved": {
+          "type": "string",
+          "format": "int64",
+          "title": "Количество зарезервированных деталей"
         }
       },
       "title": "Part представляет деталь космического корабля"

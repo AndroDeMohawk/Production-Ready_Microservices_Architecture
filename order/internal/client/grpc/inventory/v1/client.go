@@ -66,10 +66,33 @@ func (a *clientAdapter) ListParts(ctx context.Context, partType model.PartType, 
 			Price:         part.GetPrice(),
 			PartType:      model.PartType(part.GetPartType()),
 			StockQuantity: part.GetStockQuantity(),
+			Reserved:      part.GetReserved(),
 			CreatedAt:     part.GetCreatedAt().AsTime(),
 		}
 		parts = append(parts, modelPart)
 	}
 	slog.Info("adapter.inventory кон ")
 	return parts, nil
+}
+
+func (a *clientAdapter) ValidateCompatibility(ctx context.Context, hull, engine string, shield, weapon *string) error {
+	var shieldID, weaponID string
+	if shield != nil {
+		shieldID = *shield
+	}
+	if weapon != nil {
+		weaponID = *weapon
+	}
+	_, err := a.grpcClient.ValidateCompatibility(ctx, &inventoryv1.ValidateCompatibilityRequest{HullUuid: hull, EngineUuid: engine, ShieldUuid: shieldID, WeaponUuid: weaponID})
+	return err
+}
+
+func (a *clientAdapter) ReserveParts(ctx context.Context, uuids []string) error {
+	_, err := a.grpcClient.ReserveParts(ctx, &inventoryv1.ReservePartsRequest{Uuids: uuids})
+	return err
+}
+
+func (a *clientAdapter) ReleaseParts(ctx context.Context, uuids []string) error {
+	_, err := a.grpcClient.ReleaseParts(ctx, &inventoryv1.ReleasePartsRequest{Uuids: uuids})
+	return err
 }

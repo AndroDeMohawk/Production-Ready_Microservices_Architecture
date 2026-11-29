@@ -10,4 +10,7 @@ import (
 type Service interface {
 	Get(ctx context.Context, id string) (*model.Part, error)
 	List(ctx context.Context, in input.ListPartsInput) ([]*model.Part, error)
+	ValidateCompatibility(ctx context.Context, ids []string) error
+	ReserveParts(ctx context.Context, ids []string) error
+	ReleaseParts(ctx context.Context, ids []string) error
 }

@@ -7,6 +7,8 @@ import (
 	errs "github.com/AndroDeMohawk/Production-Ready_Microservices_Architecture/order/internal/errors"
 	"github.com/AndroDeMohawk/Production-Ready_Microservices_Architecture/order/internal/model"
 	"github.com/AndroDeMohawk/Production-Ready_Microservices_Architecture/order/internal/service/input"
+	"sort"
+
 	"github.com/google/uuid"
 )
 
@@ -38,8 +40,16 @@ func (s *orderService) Create(ctx context.Context, in input.CreateOrder) (*model
 	if err != nil {
 		return nil, fmt.Errorf("%s: проверка деталей: %w", op, err)
 	}
+	if err := s.inventoryClient.ValidateCompatibility(ctx, orderParts.Hull.UUID.String(), orderParts.Engine.UUID.String(), optionalPartUUID(orderParts.Shield), optionalPartUUID(orderParts.Weapon)); err != nil {
+		return nil, fmt.Errorf("%s: проверка совместимости: %w", op, err)
+	}
+	uuids := append([]string(nil), stringParts...)
+	sort.Strings(uuids)
 	var order *model.Order
 	err = s.txManager.Do(ctx, func(ctx context.Context) error {
+		if err := s.inventoryClient.ReserveParts(ctx, uuids); err != nil {
+			return fmt.Errorf("резервирование деталей: %w", err)
+		}
 		order, err = s.repository.Create(ctx, model.CreateOrder{
 			Hull:       orderParts.Hull,
 			Engine:     orderParts.Engine,
@@ -55,6 +65,14 @@ func (s *orderService) Create(ctx context.Context, in input.CreateOrder) (*model
 	return order, nil
 }
 
+func optionalPartUUID(part *model.OrderPart) *string {
+	if part == nil {
+		return nil
+	}
+	value := part.UUID.String()
+	return &value
+}
+
 func buildOrderParts(in input.CreateOrder, parts []*model.Part) (model.Parts, int64, error) {
 	var (
 		result model.Parts
@@ -62,7 +80,7 @@ func buildOrderParts(in input.CreateOrder, parts []*model.Part) (model.Parts, in
 	)
 
 	for _, p := range parts {
-		if p.StockQuantity <= 0 {
+		if p.StockQuantity-p.Reserved <= 0 {
 			return model.Parts{}, 0, errs.ErrOutOfStock
 		}
 

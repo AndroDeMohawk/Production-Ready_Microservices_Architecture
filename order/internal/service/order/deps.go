@@ -16,6 +16,9 @@ type Repository interface {
 type InventoryClient interface {
 	GetPart(ctx context.Context, partID string) (*model.Part, error)
 	ListParts(ctx context.Context, partType model.PartType, uuids []string) ([]*model.Part, error)
+	ValidateCompatibility(ctx context.Context, hull, engine string, shield, weapon *string) error
+	ReserveParts(ctx context.Context, uuids []string) error
+	ReleaseParts(ctx context.Context, uuids []string) error
 }
 type PaymentClient interface {
 	Pay(ctx context.Context, orderID uuid.UUID) (uuid.UUID, error)

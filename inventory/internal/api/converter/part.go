@@ -15,6 +15,7 @@ func ModelToProto(part *model.Part) *inventoryv1.Part {
 		Price:         part.Price(),
 		PartType:      ModelPartTypeToProtoPartType(part.PartType()),
 		StockQuantity: int64(part.StockQuantity()),
+		Reserved:      int64(part.Reserved()),
 		CreatedAt:     timestamppb.New(part.CreatedAt()),
 	}
 }

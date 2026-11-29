@@ -33,7 +33,9 @@ func (s *orderService) Pay(ctx context.Context, orderID uuid.UUID) (*model.Order
 		return nil, fmt.Errorf("%s: оплата: %w", op, err)
 	}
 
-	if err := s.repository.Pay(ctx, orderID, txUUID); err != nil {
+	if err := s.txManager.Do(ctx, func(ctx context.Context) error {
+		return s.repository.Pay(ctx, orderID, txUUID)
+	}); err != nil {
 		return nil, fmt.Errorf("%s: сохранение: %w", op, err)
 	}
 

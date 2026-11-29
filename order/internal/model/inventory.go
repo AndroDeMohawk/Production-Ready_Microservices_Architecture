@@ -19,5 +19,6 @@ type Part struct {
 	Price         int64
 	PartType      PartType
 	StockQuantity int64
+	Reserved      int64
 	CreatedAt     time.Time
 }

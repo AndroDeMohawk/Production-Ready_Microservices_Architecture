@@ -3,7 +3,6 @@ package part
 import (
 	"context"
 	"fmt"
-	"sort"
 
 	errs "github.com/AndroDeMohawk/Production-Ready_Microservices_Architecture/inventory/internal/errors"
 	"github.com/AndroDeMohawk/Production-Ready_Microservices_Architecture/inventory/internal/model"
@@ -21,20 +20,9 @@ func (s *Service) List(ctx context.Context, in input.ListPartsInput) ([]*model.P
 		}
 		uuids = append(uuids, newId)
 	}
-	parts, err := s.repository.List(ctx, uuids)
-
-	if in.PartType != "" {
-		selectedType := in.PartType
-
-		sort.SliceStable(parts, func(i, j int) bool {
-			iSelected := parts[i].PartType() == selectedType
-			jSelected := parts[j].PartType() == selectedType
-
-			return iSelected && !jSelected
-		})
-	}
+	parts, err := s.repository.List(ctx, input.PartFilter{UUIDs: uuids, PartType: in.PartType})
 	if err != nil {
-		return parts, fmt.Errorf("%s %w", op, err)
+		return nil, fmt.Errorf("%s: %w", op, err)
 	}
 
 	return parts, nil

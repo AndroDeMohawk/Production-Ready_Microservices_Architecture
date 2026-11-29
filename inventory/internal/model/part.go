@@ -1,6 +1,7 @@
 package model
 
 import (
+	"fmt"
 	"time"
 
 	errs "github.com/AndroDeMohawk/Production-Ready_Microservices_Architecture/inventory/internal/errors"
@@ -35,7 +36,7 @@ func RestorePart(partUUID uuid.UUID, name, description string, partType PartType
 }
 
 func (p *Part) Reserve() error {
-	if p.Available() <= 0 {
+	if p.reserved >= p.stockQuantity || p.reserved < 0 {
 		return errs.ErrOutOfStock
 	}
 	p.reserved++
@@ -49,8 +50,17 @@ func (p *Part) Release() error {
 	return nil
 }
 
+func (p *Part) SetReserved(reserved int) { p.reserved = reserved }
+
 func (p *Part) Available() int {
 	return p.stockQuantity - p.reserved
+}
+
+func (p *Part) ValidateReservation() error {
+	if p.reserved < 0 || p.reserved > p.stockQuantity {
+		return fmt.Errorf("резерв детали выходит за доступный остаток: %w", errs.ErrOutOfStock)
+	}
+	return nil
 }
 
 // ==============ГЕТТЕРЫ==============

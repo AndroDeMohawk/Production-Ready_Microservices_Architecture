@@ -60,6 +60,9 @@ message Part {
 
   // Дата создания
   google.protobuf.Timestamp created_at = 7;
+
+  // Количество зарезервированных деталей
+  int64 reserved = 8;
 }
 
 // Запрос на получение детали по UUID

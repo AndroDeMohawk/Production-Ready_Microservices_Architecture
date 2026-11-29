@@ -21,7 +21,17 @@ func (s *orderService) Cancel(ctx context.Context, orderUUID uuid.UUID) error {
 	if order.Status == model.OrderStatusCancelled {
 		return errs.ErrOrderCancelled
 	}
-	err = s.repository.Cancel(ctx, orderUUID)
+	partIDs := []string{order.Parts.Hull.UUID.String(), order.Parts.Engine.UUID.String()}
+	if order.Parts.Shield != nil {
+		partIDs = append(partIDs, order.Parts.Shield.UUID.String())
+	}
+	if order.Parts.Weapon != nil {
+		partIDs = append(partIDs, order.Parts.Weapon.UUID.String())
+	}
+	err = s.inventoryClient.ReleaseParts(ctx, partIDs)
+	if err == nil {
+		err = s.repository.Cancel(ctx, orderUUID)
+	}
 	if err != nil {
 		return fmt.Errorf("%s %w", op, err)
 	}
