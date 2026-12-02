@@ -16,12 +16,13 @@ func (r *repository) Get(ctx context.Context, id uuid.UUID) (*model.Order, error
 
 	querier := r.getter.DefaultTrOrDB(ctx, r.pool)
 	const orderQuery = `
-		SELECT uuid, status, transaction_uuid, created_at, updated_at
+		SELECT uuid, user_uuid,status, transaction_uuid, created_at, updated_at
 		FROM orders
 		WHERE uuid = $1;`
 	var rec record.Order
 	err := querier.QueryRow(ctx, orderQuery, id).Scan(
 		&rec.OrderUUID,
+		&rec.UserUUID,
 		&rec.Status,
 		&rec.TransactionUUID,
 		&rec.CreatedAt,

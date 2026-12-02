@@ -8,7 +8,7 @@ import (
 )
 
 func main() {
-	_ = godotenv.Load("./../payment.env")
+	_ = godotenv.Load("./../../payment.env")
 	a := app.New(context.Background())
 	a.Run()
 

@@ -1,7 +1,7 @@
 {
   "swagger": "2.0",
   "info": {
-    "title": "google/api/http.proto",
+    "title": "events/v1/events.proto",
     "version": "version not set"
   },
   "tags": [
@@ -58,6 +58,39 @@
         ],
         "tags": [
           "PaymentService"
+        ]
+      }
+    },
+    "/inventory.v1.InventoryService/CommitParts": {
+      "post": {
+        "summary": "CommitParts списывает детали со склада после успешной сборки корабля\nВызывается OrderService после получения события ShipAssembled из Kafka\nstock -= 1, reserved -= 1 для каждой детали",
+        "operationId": "InventoryService_CommitParts",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CommitPartsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1CommitPartsRequest"
+            }
+          }
+        ],
+        "tags": [
+          "InventoryService"
         ]
       }
     },
@@ -260,6 +293,23 @@
         }
       }
     },
+    "v1CommitPartsRequest": {
+      "type": "object",
+      "properties": {
+        "uuids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "UUID деталей для списания"
+        }
+      },
+      "title": "Запрос на списание деталей со склада"
+    },
+    "v1CommitPartsResponse": {
+      "type": "object",
+      "title": "Ответ на списание (пустой — значит успешно)"
+    },
     "v1GetPartRequest": {
       "type": "object",
       "properties": {
@@ -344,11 +394,6 @@
           "type": "string",
           "format": "date-time",
           "title": "Дата создания"
-        },
-        "reserved": {
-          "type": "string",
-          "format": "int64",
-          "title": "Количество зарезервированных деталей"
         }
       },
       "title": "Part представляет деталь космического корабля"

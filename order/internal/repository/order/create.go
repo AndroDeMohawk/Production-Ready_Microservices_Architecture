@@ -14,6 +14,7 @@ func (r *repository) Create(ctx context.Context, in model.CreateOrder) (*model.O
 
 	order := &model.Order{
 		OrderUUID: uuid.New(),
+		UserUUID:  in.UserUUID,
 		Parts: model.Parts{
 			Hull:   in.Hull,
 			Engine: in.Engine,
@@ -25,8 +26,8 @@ func (r *repository) Create(ctx context.Context, in model.CreateOrder) (*model.O
 		CreatedAt:  time.Now(),
 	}
 
-	const insertQueryOrders = `INSERT INTO orders (uuid, status, created_at) VALUES ($1, $2, $3)`
-	tag, err := querier.Exec(ctx, insertQueryOrders, order.OrderUUID, order.Status, order.CreatedAt)
+	const insertQueryOrders = `INSERT INTO orders (uuid, user_uuid, status, created_at) VALUES ($1, $2, $3, $4)`
+	tag, err := querier.Exec(ctx, insertQueryOrders, order.OrderUUID, order.UserUUID, order.Status, order.CreatedAt)
 	if err != nil {
 		return nil, err
 	}

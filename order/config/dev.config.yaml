@@ -1,4 +1,5 @@
 pg:
+  host: localhost
   database: order-service
   user: postgres
   password: 123
@@ -15,3 +16,11 @@ inventory_grpc:
   addr: localhost
 logger:
   level: debug
+kafka:
+  brokers:
+    - localhost:9092
+order_paid_producer:
+  topic: order.paid
+ship_assembled_consumer:
+  topic: assembly.ship-assembled
+  consumer-group: order-service

@@ -5,6 +5,8 @@ import (
 )
 
 type CreateOrder struct {
+	// UUID пользователя (обязательный, v4).
+	UserUUID uuid.UUID
 	// UUID корпуса (обязательный, v4).
 	HullUUID uuid.UUID
 	// UUID двигателя (обязательный, v4).

@@ -6,13 +6,19 @@ import (
 	"os"
 	"time"
 
+	"github.com/IBM/sarama"
+
 	api "github.com/AndroDeMohawk/Production-Ready_Microservices_Architecture/order/internal/api/order/v1"
 	inventoryClient "github.com/AndroDeMohawk/Production-Ready_Microservices_Architecture/order/internal/client/grpc/inventory/v1"
 	paymentClient "github.com/AndroDeMohawk/Production-Ready_Microservices_Architecture/order/internal/client/grpc/payment/v1"
 	"github.com/AndroDeMohawk/Production-Ready_Microservices_Architecture/order/internal/config"
+	assemblyconsumer "github.com/AndroDeMohawk/Production-Ready_Microservices_Architecture/order/internal/consumer/assembly_consumer"
+	orderproducer "github.com/AndroDeMohawk/Production-Ready_Microservices_Architecture/order/internal/producer/order_producer"
 	repo "github.com/AndroDeMohawk/Production-Ready_Microservices_Architecture/order/internal/repository/order"
 	service "github.com/AndroDeMohawk/Production-Ready_Microservices_Architecture/order/internal/service/order"
 	"github.com/AndroDeMohawk/Production-Ready_Microservices_Architecture/platform/pkg/closer"
+	kafkaconsumer "github.com/AndroDeMohawk/Production-Ready_Microservices_Architecture/platform/pkg/kafka/consumer"
+	kafkaproducer "github.com/AndroDeMohawk/Production-Ready_Microservices_Architecture/platform/pkg/kafka/producer"
 	orderv1 "github.com/AndroDeMohawk/Production-Ready_Microservices_Architecture/shared/pkg/openapi/order/v1"
 	inventoryv1 "github.com/AndroDeMohawk/Production-Ready_Microservices_Architecture/shared/pkg/proto/inventory/v1"
 	paymentv1 "github.com/AndroDeMohawk/Production-Ready_Microservices_Architecture/shared/pkg/proto/payment/v1"
@@ -29,12 +35,21 @@ type diContainer struct {
 	paymentConn         *grpc.ClientConn
 	orderRepo           service.Repository
 	orderService        api.Service
+	orderUseCases       service.OrderService
+	orderPaidProducer   service.OrderPaidProducer
 	orderHandler        *orderv1.Server
 	invClient           service.InventoryClient
 	payClient           service.PaymentClient
 	txManager           service.TxManager
 	paymentGRPCClient   paymentv1.PaymentServiceClient
 	inventoryGRPCClient inventoryv1.InventoryServiceClient
+	saramaProducer      sarama.SyncProducer
+	saramaConsumerGroup sarama.ConsumerGroup
+	kafkaProducer       *kafkaproducer.Producer
+	kafkaConsumer       *kafkaconsumer.Consumer
+	assemblyConsumer    interface {
+		RunConsumer(context.Context) error
+	}
 }
 
 func (d *diContainer) PGPool(ctx context.Context) *pgxpool.Pool {
@@ -94,10 +109,83 @@ func (d *diContainer) InventoryClient(ctx context.Context) service.InventoryClie
 
 func (d *diContainer) Service(ctx context.Context) api.Service {
 	if d.orderService == nil {
-		d.orderService = service.NewService(d.Repository(ctx), d.InventoryClient(ctx), d.PaymentClient(ctx), d.TxManager(ctx))
-
+		d.OrderService(ctx)
+		d.orderService = d.orderUseCases
 	}
 	return d.orderService
+}
+
+func (d *diContainer) OrderService(ctx context.Context) service.OrderService {
+	if d.orderUseCases == nil {
+		d.orderUseCases = service.NewService(d.Repository(ctx), d.InventoryClient(ctx), d.PaymentClient(ctx), d.TxManager(ctx), d.OrderPaidProducer())
+	}
+	return d.orderUseCases
+}
+
+func (d *diContainer) OrderPaidProducer() service.OrderPaidProducer {
+	if d.orderPaidProducer == nil {
+		d.orderPaidProducer = orderproducer.New(d.KafkaProducer())
+	}
+	return d.orderPaidProducer
+}
+
+func (d *diContainer) SaramaProducer() sarama.SyncProducer {
+	if d.saramaProducer == nil {
+		cfg := sarama.NewConfig()
+		cfg.Producer.Return.Successes = true
+		cfg.Producer.RequiredAcks = sarama.WaitForAll
+		producer, err := sarama.NewSyncProducer(config.AppConfig().KafkaConfig.BrokerList(), cfg)
+		if err != nil {
+			slog.Error("не удалось создать Kafka producer", "error", err)
+			os.Exit(1)
+		}
+		d.saramaProducer = producer
+		closer.Add("Order Kafka producer", func(context.Context) error { return producer.Close() })
+	}
+	return d.saramaProducer
+}
+
+func (d *diContainer) SaramaConsumerGroup() sarama.ConsumerGroup {
+	if d.saramaConsumerGroup == nil {
+		cfg := sarama.NewConfig()
+		cfg.Consumer.Group.Rebalance.GroupStrategies = []sarama.BalanceStrategy{sarama.NewBalanceStrategyRoundRobin()}
+		cfg.Consumer.Offsets.Initial = sarama.OffsetOldest
+		group, err := sarama.NewConsumerGroup(
+			config.AppConfig().KafkaConfig.BrokerList(),
+			config.AppConfig().ShipAssembledConsumer.GroupID(),
+			cfg,
+		)
+		if err != nil {
+			slog.Error("не удалось создать Kafka consumer group", "error", err)
+			os.Exit(1)
+		}
+		d.saramaConsumerGroup = group
+		closer.Add("Order Kafka consumer group", func(context.Context) error { return group.Close() })
+	}
+	return d.saramaConsumerGroup
+}
+
+func (d *diContainer) KafkaProducer() *kafkaproducer.Producer {
+	if d.kafkaProducer == nil {
+		d.kafkaProducer = kafkaproducer.NewProducer(d.SaramaProducer(), config.AppConfig().OrderPaidProducer.Topic())
+	}
+	return d.kafkaProducer
+}
+
+func (d *diContainer) KafkaConsumer() *kafkaconsumer.Consumer {
+	if d.kafkaConsumer == nil {
+		d.kafkaConsumer = kafkaconsumer.NewConsumer(d.SaramaConsumerGroup(), []string{config.AppConfig().ShipAssembledConsumer.Topic()})
+	}
+	return d.kafkaConsumer
+}
+
+func (d *diContainer) AssemblyConsumer(ctx context.Context) interface {
+	RunConsumer(context.Context) error
+} {
+	if d.assemblyConsumer == nil {
+		d.assemblyConsumer = assemblyconsumer.NewConsumer(d.KafkaConsumer(), d.OrderService(ctx))
+	}
+	return d.assemblyConsumer
 }
 
 func (d *diContainer) OrderHandler(ctx context.Context) *orderv1.Server {

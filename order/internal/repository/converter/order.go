@@ -8,6 +8,7 @@ import (
 func ModelToRecord(order *model.Order) record.Order {
 	return record.Order{
 		OrderUUID: order.OrderUUID,
+		UserUUID:  order.UserUUID,
 		Hull: record.Part{
 			PartUUID:   order.Parts.Hull.UUID,
 			PartType:   record.PartTypeHull,
@@ -39,6 +40,7 @@ func ModelToRecord(order *model.Order) record.Order {
 func RecordToModel(order *record.Order) model.Order {
 	result := model.Order{
 		OrderUUID: order.OrderUUID,
+		UserUUID:  order.UserUUID,
 		Parts: model.Parts{
 			Hull: model.OrderPart{
 				UUID:  order.Hull.PartUUID,

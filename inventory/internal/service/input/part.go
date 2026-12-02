@@ -15,3 +15,5 @@ type PartFilter struct {
 }
 
 type PartReservationInput struct{ UUIDs []uuid.UUID }
+
+type CommitPartsInput struct{ IDs []string }

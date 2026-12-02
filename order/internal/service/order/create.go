@@ -4,10 +4,11 @@ import (
 	"context"
 	"fmt"
 
+	"sort"
+
 	errs "github.com/AndroDeMohawk/Production-Ready_Microservices_Architecture/order/internal/errors"
 	"github.com/AndroDeMohawk/Production-Ready_Microservices_Architecture/order/internal/model"
 	"github.com/AndroDeMohawk/Production-Ready_Microservices_Architecture/order/internal/service/input"
-	"sort"
 
 	"github.com/google/uuid"
 )
@@ -15,7 +16,7 @@ import (
 func (s *orderService) Create(ctx context.Context, in input.CreateOrder) (*model.Order, error) {
 	const op = "order.service.create"
 	stringParts := make([]string, 0, 4)
-	if in.HullUUID == uuid.Nil || in.EngineUUID == uuid.Nil {
+	if in.HullUUID == uuid.Nil || in.EngineUUID == uuid.Nil || in.UserUUID == uuid.Nil {
 		return nil, fmt.Errorf("%s: %w", op, errs.ErrInvalidUUID)
 	}
 	stringParts = append(stringParts, in.HullUUID.String(), in.EngineUUID.String())
@@ -30,7 +31,7 @@ func (s *orderService) Create(ctx context.Context, in input.CreateOrder) (*model
 	}
 	parts, err := s.inventoryClient.ListParts(ctx, model.PART_TYPE_UNSPECIFIED, stringParts)
 	if err != nil {
-		return nil, fmt.Errorf("%s: ошибка получения  списка запчастей: %w", op, errs.ErrPartNotFound)
+		return nil, fmt.Errorf("%s: ошибка получения  списка запчастей: %w ", op, errs.ErrPartNotFound)
 	}
 	if len(parts) != len(stringParts) {
 		return nil, fmt.Errorf("%s: на складе не хватает запчастей: %w", op, errs.ErrPartNotFound)
@@ -51,6 +52,7 @@ func (s *orderService) Create(ctx context.Context, in input.CreateOrder) (*model
 			return fmt.Errorf("резервирование деталей: %w", err)
 		}
 		order, err = s.repository.Create(ctx, model.CreateOrder{
+			UserUUID:   in.UserUUID,
 			Hull:       orderParts.Hull,
 			Engine:     orderParts.Engine,
 			Shield:     orderParts.Shield,

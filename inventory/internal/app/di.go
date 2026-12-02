@@ -11,12 +11,15 @@ import (
 	service "github.com/AndroDeMohawk/Production-Ready_Microservices_Architecture/inventory/internal/service/part"
 	"github.com/AndroDeMohawk/Production-Ready_Microservices_Architecture/platform/pkg/closer"
 	inventoryv1 "github.com/AndroDeMohawk/Production-Ready_Microservices_Architecture/shared/pkg/proto/inventory/v1"
+	trmpgx "github.com/avito-tech/go-transaction-manager/drivers/pgxv5/v2"
+	manager "github.com/avito-tech/go-transaction-manager/trm/v2/manager"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 type diContainer struct {
 	pgPool     *pgxpool.Pool
+	txManager  service.TxManager
 	repository service.Repository
 	service    api.Service
 	handler    inventoryv1.InventoryServiceServer
@@ -44,6 +47,13 @@ func (d *diContainer) PGPool(ctx context.Context) *pgxpool.Pool {
 	return d.pgPool
 }
 
+func (d *diContainer) TxManager(ctx context.Context) service.TxManager {
+	if d.txManager == nil {
+		d.txManager, _ = manager.New(trmpgx.NewDefaultFactory(d.PGPool(ctx)))
+	}
+	return d.txManager
+}
+
 func (d *diContainer) Repository(ctx context.Context) service.Repository {
 	if d.repository == nil {
 		d.repository = repository.New(d.PGPool(ctx))
@@ -53,7 +63,7 @@ func (d *diContainer) Repository(ctx context.Context) service.Repository {
 
 func (d *diContainer) Service(ctx context.Context) api.Service {
 	if d.service == nil {
-		d.service = service.NewService(d.Repository(ctx))
+		d.service = service.NewService(d.Repository(ctx), d.TxManager(ctx))
 	}
 	return d.service
 }

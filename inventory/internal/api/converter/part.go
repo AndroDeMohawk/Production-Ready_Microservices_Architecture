@@ -15,7 +15,6 @@ func ModelToProto(part *model.Part) *inventoryv1.Part {
 		Price:         part.Price(),
 		PartType:      ModelPartTypeToProtoPartType(part.PartType()),
 		StockQuantity: int64(part.StockQuantity()),
-		Reserved:      int64(part.Reserved()),
 		CreatedAt:     timestamppb.New(part.CreatedAt()),
 	}
 }
@@ -61,4 +60,9 @@ func ListPartsRequestToInput(r *inventoryv1.ListPartsRequest) input.ListPartsInp
 		IDs:      r.Uuids,
 		PartType: ProtoPartTypeToModelPartType(r.PartType),
 	}
+}
+
+func CommitPartsRequestToInput(r *inventoryv1.CommitPartsRequest) input.CommitPartsInput {
+
+	return input.CommitPartsInput{IDs: r.GetUuids()}
 }

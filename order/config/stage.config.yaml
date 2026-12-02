@@ -1,6 +1,26 @@
 pg:
-  db_name: order-service
-  db_user: postgres
-  db_password: 123
-  db_port: 5432
+  host: localhost
+  database: order-service
+  user: postgres
+  password: 123
+  port: 5432
   sslmode: disable
+payment_grpc:
+  port: "50052"
+  addr: localhost
+inventory_grpc:
+  port: "50051"
+  addr: localhost
+order_http:
+  port: "8080"
+  addr: localhost
+logger:
+  level: info
+kafka:
+  brokers:
+    - localhost:9092
+order_paid_producer:
+  topic: order.paid
+ship_assembled_consumer:
+  topic: assembly.ship-assembled
+  consumer-group: order-service

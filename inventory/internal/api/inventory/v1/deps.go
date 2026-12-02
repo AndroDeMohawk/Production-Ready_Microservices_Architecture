@@ -13,4 +13,5 @@ type Service interface {
 	ValidateCompatibility(ctx context.Context, ids []string) error
 	ReserveParts(ctx context.Context, ids []string) error
 	ReleaseParts(ctx context.Context, ids []string) error
+	CommitParts(ctx context.Context, ids []string) error
 }

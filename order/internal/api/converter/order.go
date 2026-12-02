@@ -19,6 +19,7 @@ func CreateOrderRequestToInput(request *orderv1.CreateOrderRequest) input.Create
 	}
 
 	return input.CreateOrder{
+		UserUUID:   request.UserUUID,
 		HullUUID:   request.HullUUID,
 		EngineUUID: request.EngineUUID,
 		WeaponUUID: weaponUUID,
@@ -29,6 +30,7 @@ func CreateOrderRequestToInput(request *orderv1.CreateOrderRequest) input.Create
 func OrderToDTO(o *model.Order) orderv1.OrderDto {
 	dto := orderv1.OrderDto{
 		OrderUUID:       o.OrderUUID,
+		UserUUID:        o.UserUUID,
 		HullUUID:        o.Parts.Hull.UUID,
 		EngineUUID:      o.Parts.Engine.UUID,
 		TotalPrice:      o.TotalPrice,

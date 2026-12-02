@@ -3,9 +3,14 @@ module github.com/AndroDeMohawk/Production-Ready_Microservices_Architecture/orde
 go 1.26.0
 
 require (
+	github.com/AndroDeMohawk/Production-Ready_Microservices_Architecture/platform v0.0.0
+	github.com/IBM/sarama v1.62.0
+	github.com/ilyakaznacheev/cleanenv v1.5.0
+	github.com/go-faster/errors v0.8.0
 	github.com/google/uuid v1.6.0
 	github.com/stretchr/testify v1.11.1
 	google.golang.org/grpc v1.79.2
+	google.golang.org/protobuf v1.36.11
 )
 
 require (
@@ -40,3 +45,5 @@ replace github.com/AndroDeMohawk/Production-Ready_Microservices_Architecture/sha
 replace github.com/AndroDeMohawk/Production-Ready_Microservices_Architecture/inventory => ./../inventory
 
 replace github.com/AndroDeMohawk/Production-Ready_Microservices_Architecture/payment => ./../payment
+
+replace github.com/AndroDeMohawk/Production-Ready_Microservices_Architecture/platform => ./../platform

@@ -9,13 +9,15 @@ type orderService struct {
 	inventoryClient InventoryClient
 	paymentClient   PaymentClient
 	txManager       TxManager
+	producer        OrderPaidProducer
 }
 
-func NewService(repository Repository, inventoryClient InventoryClient, paymentClient PaymentClient, txManager TxManager) *orderService {
+func NewService(repository Repository, inventoryClient InventoryClient, paymentClient PaymentClient, txManager TxManager, producer OrderPaidProducer) *orderService {
 	return &orderService{
 		repository:      repository,
 		inventoryClient: inventoryClient,
 		paymentClient:   paymentClient,
 		txManager:       txManager,
+		producer:        producer,
 	}
 }

@@ -11,6 +11,7 @@ type OrderStatus string
 
 type Order struct {
 	OrderUUID       uuid.UUID
+	UserUUID        uuid.UUID
 	Hull            Part
 	Engine          Part
 	Shield          *Part // опциональный
@@ -21,13 +22,3 @@ type Order struct {
 	CreatedAt       time.Time
 	UpdatedAt       *time.Time
 }
-
-const (
-	OrderStatusPaid      OrderStatus = "оплачен"
-	OrderStatusCancelled OrderStatus = "отменен"
-
-	PartTypeHull   = "hull"
-	PartTypeEngine = "engine"
-	PartTypeShield = "shield"
-	PartTypeWeapon = "weapon"
-)

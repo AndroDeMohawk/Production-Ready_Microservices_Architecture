@@ -66,7 +66,6 @@ func (a *clientAdapter) ListParts(ctx context.Context, partType model.PartType, 
 			Price:         part.GetPrice(),
 			PartType:      model.PartType(part.GetPartType()),
 			StockQuantity: part.GetStockQuantity(),
-			Reserved:      part.GetReserved(),
 			CreatedAt:     part.GetCreatedAt().AsTime(),
 		}
 		parts = append(parts, modelPart)
@@ -94,5 +93,12 @@ func (a *clientAdapter) ReserveParts(ctx context.Context, uuids []string) error 
 
 func (a *clientAdapter) ReleaseParts(ctx context.Context, uuids []string) error {
 	_, err := a.grpcClient.ReleaseParts(ctx, &inventoryv1.ReleasePartsRequest{Uuids: uuids})
+	return err
+}
+
+func (a *clientAdapter) CommitParts(ctx context.Context, IDs []string) error {
+	_, err := a.grpcClient.CommitParts(ctx, &inventoryv1.CommitPartsRequest{
+		Uuids: IDs,
+	})
 	return err
 }

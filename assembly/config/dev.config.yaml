@@ -1,0 +1,10 @@
+kafka:
+  brokers:
+    - localhost:9092
+logger:
+  level: info
+order-paid-consumer:
+  topic: order.paid
+  consumer-group: assembly
+ship-assembled-producer:
+  topic: assembly.ship-assembled

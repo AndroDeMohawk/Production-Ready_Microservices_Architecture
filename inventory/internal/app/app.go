@@ -47,13 +47,12 @@ func New(ctx context.Context) *App {
 		os.Exit(1)
 	}
 	a.initDeps(ctx)
-	slog.Debug("meow")
 	return a
 }
 
 func (a *App) Run() {
 	ctx, cancel := signal.NotifyContext(context.Background(), syscall.SIGTERM, syscall.SIGINT)
-
+	slog.Info("Inventory-сервис запускается", "address", config.AppConfig().GRPCConfig.Addr)
 	defer cancel()
 	errCh := make(chan error, 1)
 	go func() {
@@ -74,7 +73,7 @@ func (a *App) Run() {
 		os.Exit(1)
 	}
 	httpServer := &http.Server{
-		Addr:    config.AppConfig().GRPCConfig.GwAddr,
+		Addr:    config.AppConfig().GRPCConfig.GatewayAddress(),
 		Handler: mux,
 	}
 	go func() {

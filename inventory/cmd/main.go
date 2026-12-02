@@ -8,7 +8,7 @@ import (
 )
 
 func main() {
-	_ = godotenv.Load("./../inventory.env")
+	_ = godotenv.Load("./../../inventory.env")
 	a := app.New(context.Background())
 	a.Run()
 }

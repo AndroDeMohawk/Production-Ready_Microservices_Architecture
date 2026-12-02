@@ -10,7 +10,7 @@ import (
 	"github.com/google/uuid"
 )
 
-func (s *Service) List(ctx context.Context, in input.ListPartsInput) ([]*model.Part, error) {
+func (s *service) List(ctx context.Context, in input.ListPartsInput) ([]*model.Part, error) {
 	const op = "inventory.service.list"
 	uuids := make([]uuid.UUID, 0, len(in.IDs))
 	for _, id := range in.IDs {

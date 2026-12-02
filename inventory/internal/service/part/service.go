@@ -1,9 +1,11 @@
 package part
 
-type Service struct {
+// TODO: поменять сервис на приват
+type service struct {
 	repository Repository
+	txManager  TxManager
 }
 
-func NewService(repository Repository) *Service {
-	return &Service{repository: repository}
+func NewService(repository Repository, manager TxManager) *service {
+	return &service{repository: repository, txManager: manager}
 }

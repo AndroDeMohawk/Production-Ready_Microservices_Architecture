@@ -9,7 +9,7 @@ import (
 
 func main() {
 
-	_ = godotenv.Load("./../order.env")
+	_ = godotenv.Load("./../../order.env")
 	app := app.New(context.Background())
 	app.Run()
 }

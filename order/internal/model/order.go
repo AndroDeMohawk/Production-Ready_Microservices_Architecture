@@ -10,14 +10,16 @@ import (
 type OrderStatus string
 
 const (
-	OrderStatusPendingPayment OrderStatus = "ожидание оплаты"
-	OrderStatusPaid           OrderStatus = "оплачен"
-	OrderStatusCancelled      OrderStatus = "отменен"
+	OrderStatusPendingPayment OrderStatus = "PENDING_PAYMENT"
+	OrderStatusPaid           OrderStatus = "PAID"
+	OrderStatusCancelled      OrderStatus = "CANCELLED"
+	OrderStatusAssembled      OrderStatus = "ASSEMBLED"
 )
 
 // Order представляет заказ на постройку космического корабля
 type Order struct {
 	OrderUUID       uuid.UUID
+	UserUUID        uuid.UUID
 	Parts           Parts
 	TotalPrice      int64 // в копейках
 	TransactionUUID *uuid.UUID
@@ -38,6 +40,7 @@ type Parts struct {
 }
 
 type CreateOrder struct {
+	UserUUID uuid.UUID
 	// UUID корпуса (обязательный, v4).
 	Hull OrderPart
 	// UUID двигателя (обязательный, v4).

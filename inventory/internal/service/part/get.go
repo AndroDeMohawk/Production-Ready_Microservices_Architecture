@@ -10,7 +10,7 @@ import (
 	"github.com/google/uuid"
 )
 
-func (s *Service) Get(ctx context.Context, id string) (*model.Part, error) {
+func (s *service) Get(ctx context.Context, id string) (*model.Part, error) {
 	const op = "inventory.service.get"
 	partUUID, err := uuid.Parse(id)
 	if err != nil {
