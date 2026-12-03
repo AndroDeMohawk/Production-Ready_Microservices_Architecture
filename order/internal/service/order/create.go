@@ -31,7 +31,7 @@ func (s *orderService) Create(ctx context.Context, in input.CreateOrder) (*model
 	}
 	parts, err := s.inventoryClient.ListParts(ctx, model.PART_TYPE_UNSPECIFIED, stringParts)
 	if err != nil {
-		return nil, fmt.Errorf("%s: ошибка получения  списка запчастей: %w ", op, errs.ErrPartNotFound)
+		return nil, fmt.Errorf("%s: ошибка получения списка запчастей: %w", op, err)
 	}
 	if len(parts) != len(stringParts) {
 		return nil, fmt.Errorf("%s: на складе не хватает запчастей: %w", op, errs.ErrPartNotFound)

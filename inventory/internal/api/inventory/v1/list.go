@@ -18,22 +18,20 @@ func (a *api) ListParts(ctx context.Context, req *inventoryv1.ListPartsRequest) 
 	}
 	input := converter.ListPartsRequestToInput(req)
 	parts, err := a.service.List(ctx, input)
-	protoParts := make([]*inventoryv1.Part, 0, len(parts))
-	for _, part := range parts {
-		protoParts = append(protoParts, converter.ModelToProto(part))
-	}
 	if err != nil {
 		if errors.Is(err, errs.ErrParsingUUID) {
 			return nil, status.Errorf(codes.InvalidArgument, "ошибка парсинга uuid")
 		}
 		if errors.Is(err, errs.ErrPartsNotFound) {
-			return &inventoryv1.ListPartsResponse{
-				Parts: protoParts,
-			}, status.Errorf(codes.OK, "Предупреждение.Одна или несколько деталей не были получены.")
+			return nil, status.Error(codes.NotFound, "одна или несколько деталей не найдены")
 
 		}
 		return nil, status.Errorf(codes.Internal, "внутренняя ошибка сервера.")
 
+	}
+	protoParts := make([]*inventoryv1.Part, 0, len(parts))
+	for _, part := range parts {
+		protoParts = append(protoParts, converter.ModelToProto(part))
 	}
 	return &inventoryv1.ListPartsResponse{
 		Parts: protoParts,

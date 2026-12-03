@@ -56,7 +56,7 @@ func (r *repository) List(ctx context.Context, filter input.PartFilter) ([]*mode
 
 		convPart, err := converter.RecordToModel(&part)
 		if err != nil {
-			continue
+			return nil, err
 		}
 		parts = append(parts, &convPart)
 	}
